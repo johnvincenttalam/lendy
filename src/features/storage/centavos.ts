@@ -11,6 +11,7 @@ export const MONEY_FIELDS: Record<RecordField, readonly string[]> = {
   billPayments: ['amount'],
   savingsGoals: ['targetAmount', 'currentAmount'],
   savingsTransactions: ['amount'],
+  cashEntries: ['amount'],
 }
 
 export const toCentavos = (p: number): number => Math.round(p * 100)

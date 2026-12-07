@@ -16,6 +16,7 @@ const BillsPage = lazy(() => import('./pages/BillsPage'))
 const BillDetailsPage = lazy(() => import('./pages/BillDetailsPage'))
 const SavingsPage = lazy(() => import('./pages/SavingsPage'))
 const SavingsGoalDetailsPage = lazy(() => import('./pages/SavingsGoalDetailsPage'))
+const MoneyPage = lazy(() => import('./pages/MoneyPage'))
 const MorePage = lazy(() => import('./pages/MorePage'))
 const WhatsNewPage = lazy(() => import('./pages/WhatsNewPage'))
 const PrivateFolderPage = lazy(() => import('./pages/PrivateFolderPage'))
@@ -41,13 +42,14 @@ export default function App() {
               <Route path="/bills/:id" element={<BillDetailsPage />} />
               <Route path="/savings" element={<SavingsPage />} />
               <Route path="/savings/:id" element={<SavingsGoalDetailsPage />} />
+              <Route path="/money" element={<MoneyPage />} />
               <Route path="/loan/:id" element={<LoanDetailsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/whats-new" element={<WhatsNewPage />} />
               <Route path="/private" element={<PrivateFolderPage />} />
               {/* The calendar now lives in the Planner. */}
               <Route path="/calendar" element={<CalendarRedirect />} />
-              {/* Removed pages (like the old Money page) and mistyped links go Home instead of a blank screen. */}
+              {/* Removed pages and mistyped links go Home instead of a blank screen. */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

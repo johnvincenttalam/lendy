@@ -43,6 +43,7 @@ export function readLegacySnapshot(storage: KeyValueStorage): DataSnapshot {
     billPayments: readList(raw.billPayments),
     savingsGoals: readList(raw.savingsGoals),
     savingsTransactions: readList(raw.savingsTransactions),
+    cashEntries: readList(raw.cashEntries),
   }
 }
 

@@ -26,7 +26,7 @@ export type FileInfo = {
   setAside: number
 }
 
-const KNOWN_SECTIONS = new Set(['loans', 'bills', 'savings', 'finance', 'privateFolder', 'setAside'])
+const KNOWN_SECTIONS = new Set(['loans', 'bills', 'savings', 'finance', 'cash', 'privateFolder', 'setAside'])
 
 export async function sha256Hex(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -47,6 +47,7 @@ export async function buildBackup(input: {
     bills: { bills: s.bills, billPayments: s.billPayments },
     savings: { savingsGoals: s.savingsGoals, savingsTransactions: s.savingsTransactions },
     finance: { monthlyIncome: s.monthlyIncome },
+    cash: { cashEntries: s.cashEntries },
   }
   if (input.privateFolder) data.privateFolder = input.privateFolder
   if (input.setAside && input.setAside.length > 0) data.setAside = input.setAside
@@ -89,6 +90,7 @@ export function unwrapBackup(raw: unknown): { ok: true; flat: Snapshot; info: Fi
   const bills = section(data, 'bills')
   const savings = section(data, 'savings')
   const finance = section(data, 'finance')
+  const cash = section(data, 'cash')
 
   const flat: Snapshot = {
     schemaVersion: raw.schemaVersion,
@@ -99,6 +101,7 @@ export function unwrapBackup(raw: unknown): { ok: true; flat: Snapshot; info: Fi
     savingsGoals: savings.savingsGoals,
     savingsTransactions: savings.savingsTransactions,
     monthlyIncome: finance.monthlyIncome,
+    cashEntries: cash.cashEntries,
     privateFolder: data.privateFolder,
   }
   const info: FileInfo = {

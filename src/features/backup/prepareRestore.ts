@@ -7,6 +7,7 @@ import type { z } from 'zod'
 import { loanSchema, paymentSchema } from '../loans/loanSchema'
 import { billSchema, billPaymentSchema } from '../bills/billSchema'
 import { savingsGoalSchema, savingsTransactionSchema } from '../savings/savingsSchema'
+import { cashEntrySchema } from '../cash/cashSchema'
 import { backfillPayments } from '../loans/paymentBackfill'
 import { parseFolderBackup } from '../privateFolder/privateFolderUtils'
 import { SCHEMA_VERSION, backupVersion, migrateSnapshot } from './schema'
@@ -74,6 +75,7 @@ export function prepareRestore(json: string): PreparedRestore {
     billPayments: withParent(readList(file.billPayments, billPaymentSchema, tally), 'billId', bills, tally),
     savingsGoals,
     savingsTransactions: withParent(readList(file.savingsTransactions, savingsTransactionSchema, tally), 'goalId', savingsGoals, tally),
+    cashEntries: readList(file.cashEntries, cashEntrySchema, tally),
     monthlyIncome: typeof income === 'number' && Number.isFinite(income) && income >= 0 ? income : null,
     privateFolder: parseFolderBackup(file),
   }
@@ -81,7 +83,7 @@ export function prepareRestore(json: string): PreparedRestore {
   return {
     ok: true,
     data,
-    counts: { loans: data.loans.length, bills: data.bills.length, savingsGoals: data.savingsGoals.length },
+    counts: { loans: data.loans.length, bills: data.bills.length, savingsGoals: data.savingsGoals.length, cashEntries: data.cashEntries.length },
     skipped: tally.skipped,
     info: unwrapped.info,
     rebuiltPayments,

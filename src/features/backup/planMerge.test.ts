@@ -7,6 +7,7 @@ import type { DataSnapshot } from '../storage/snapshot'
 import type { Loan, PaymentRecord } from '../loans/loanTypes'
 import type { Bill } from '../bills/billTypes'
 import type { SavingsGoal, SavingsTransaction } from '../savings/savingsTypes'
+import type { CashEntry } from '../cash/cashTypes'
 import type { FolderBackup } from '../privateFolder/privateFolderUtils'
 
 // Synthetic records only — never real data.
@@ -28,10 +29,13 @@ const goal = (id: string, over: Partial<SavingsGoal> = {}): SavingsGoal => ({
   createdAt: '2026-01-01T00:00:00.000Z', ...over,
 })
 const tx = (id: string, goalId: string): SavingsTransaction => ({ id, goalId, type: 'deposit', amount: 100, createdAt: '2026-03-01T00:00:00.000Z' })
+const cash = (id: string, over: Partial<CashEntry> = {}): CashEntry => ({
+  id, type: 'expense', amount: 250, note: 'Food', date: '2026-12-01', createdAt: '2026-12-01T00:00:00.000Z', ...over,
+})
 
 const device = (over: Partial<DataSnapshot> = {}): DataSnapshot => ({ ...emptySnapshot(), ...over })
 const file = (over: Partial<RestoreData> = {}): RestoreData => ({
-  loans: [], payments: [], bills: [], billPayments: [], savingsGoals: [], savingsTransactions: [],
+  loans: [], payments: [], bills: [], billPayments: [], savingsGoals: [], savingsTransactions: [], cashEntries: [],
   monthlyIncome: null, privateFolder: null, ...over,
 })
 const opts = (over: Partial<MergeOptions> = {}): MergeOptions => ({ useFileForDifferent: false, addPossibleDuplicates: false, rebuiltPayments: false, ...over })
@@ -111,6 +115,25 @@ describe('planMerge', () => {
     expect(plan.different).toEqual([{ area: 'savings', id: 'G1', name: 'Trip', fileOnlyDates: ['2026-03-01T00:00:00.000Z'], deviceOnlyCount: 0, detailsDiffer: false }])
   })
 
+  it("money entries: adds new ones, keeps this phone's version, holds back look-alikes", () => {
+    // C9 looks like C4, which only this phone has, so it may be the same spend entered twice.
+    const d = device({ cashEntries: [cash('C1', { note: 'Rent' }), cash('C2', { amount: 90, note: 'Fare' }), cash('C4')] })
+    const f = file({ cashEntries: [cash('C1', { note: 'Rent' }), cash('C2', { amount: 95, note: 'Fare' }), cash('C3', { type: 'income', amount: 5000, note: 'Pay' }), cash('C9')] })
+    const plan = planMerge({ snapshot: d, ...noFolder }, f, opts())
+    expect(ids(plan.next.cashEntries)).toEqual(['C1', 'C2', 'C4', 'C3'])
+    expect(plan.next.cashEntries[1].amount).toBe(90)
+    expect(plan.counts.money).toEqual({ added: 1, alreadyHere: 1, different: 1, heldBack: 1, private: 0 })
+    expect(plan.different).toEqual([{ area: 'money', id: 'C2', name: 'Fare', fileOnlyDates: [], deviceOnlyCount: 0, detailsDiffer: true }])
+    expect(plan.heldBack).toEqual([{ area: 'money', id: 'C9', name: 'Food' }])
+    const take = planMerge({ snapshot: d, ...noFolder }, f, opts({ useFileForDifferent: true }))
+    expect(take.next.cashEntries[1].amount).toBe(95)
+  })
+
+  it('replace counts the money entries it would remove', () => {
+    const d = device({ cashEntries: [cash('C1'), cash('C2')] })
+    expect(planReplace(d, file({ cashEntries: [cash('C1')] })).removes.money).toBe(1)
+  })
+
   it('never names private loans', () => {
     const d = device({ loans: [loan('L1', { private: true }), loan('D2', { name: 'Secret', private: true })] })
     const f = file({ loans: [loan('L1', { private: true, notes: 'x' }), loan('F2', { name: 'Secret', private: true })] })
@@ -164,7 +187,7 @@ describe('planReplace', () => {
   it('counts what replace would remove', () => {
     const d = device({ loans: [loan('L1'), loan('L2')], bills: [bill('B1')], savingsGoals: [goal('G1')] })
     const f = file({ loans: [loan('L1')], bills: [bill('B1')] })
-    expect(planReplace(d, f).removes).toEqual({ loans: 1, bills: 0, savings: 1 })
+    expect(planReplace(d, f).removes).toEqual({ loans: 1, bills: 0, savings: 1, money: 0 })
   })
 })
 

@@ -14,6 +14,16 @@ export type Release = {
  */
 export const CHANGELOG: Release[] = [
   {
+    version: '1.17.0',
+    date: '2026-12-07',
+    title: 'Track your money on hand',
+    highlights: [
+      'A new Money page (in More) shows how much money you have now: add what comes in and what goes out, and Ollie keeps the total.',
+      'Tap Clear all and start over whenever you want a fresh start. You can undo it right after.',
+      'Money entries are saved with your backups, and restoring shows them too.',
+    ],
+  },
+  {
     version: '1.16.0',
     date: '2026-11-27',
     title: 'Merge or replace backups',

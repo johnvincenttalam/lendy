@@ -14,6 +14,7 @@ const snapshot = (): DataSnapshot => ({
   loans: [loan], payments: [], monthlyIncome: 30000, bills: [bill], billPayments: [],
   savingsGoals: [{ id: 'G1', name: 'Fund', color: '#000', targetAmount: 5000, currentAmount: 0, createdAt: '2026-01-01T00:00:00.000Z' }],
   savingsTransactions: [],
+  cashEntries: [{ id: 'C1', type: 'expense', amount: 250.5, date: '2026-12-01', createdAt: '2026-12-01T00:00:00.000Z' }],
 })
 
 function seeded() {
@@ -42,6 +43,15 @@ describe('localStorage backend', () => {
     expect(snap.payments).toEqual([])
     expect(snap.loans).toEqual([])
     expect(snap.monthlyIncome).toBe(0)
+    expect(snap.cashEntries).toEqual([])
+  })
+
+  it('round-trips money entries through their own key', async () => {
+    const s = memoryStorage()
+    const backend = createLocalStorageBackend(s)
+    await backend.replaceAll(snapshot())
+    expect(JSON.parse(s.getItem(STORAGE_FIELDS.cashEntries)!)).toEqual(snapshot().cashEntries)
+    expect((await backend.readAll()).cashEntries).toEqual(snapshot().cashEntries)
   })
 
   it('write saves only the fields in the change', async () => {

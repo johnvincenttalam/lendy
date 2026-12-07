@@ -4,6 +4,7 @@ import { loansModule } from '../features/loans/module'
 import { financeModule } from '../features/finance/module'
 import { billsModule } from '../features/bills/module'
 import { savingsModule } from '../features/savings/module'
+import { cashModule } from '../features/cash/module'
 import { whatIfModule } from '../features/planner/module'
 import { analyticsModule } from '../features/analytics/module'
 
@@ -17,6 +18,7 @@ export const MODULES: ModuleDef[] = [
   financeModule,
   billsModule,
   savingsModule,
+  cashModule,
   whatIfModule,
   analyticsModule,
 ]

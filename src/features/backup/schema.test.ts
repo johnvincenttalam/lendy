@@ -36,9 +36,10 @@ describe('migrateSnapshot', () => {
     expect(migrateSnapshot({ loans: [] }, 2, steps, 3)).toEqual({ loans: [] })
   })
 
-  it('changes nothing with the real migrations for unversioned data', () => {
+  it('the real migrations only add an empty money list to older data', () => {
     const data = { loans: [{ id: 'a' }] }
-    expect(migrateSnapshot(data, 0)).toEqual(data)
+    expect(migrateSnapshot(data, 0)).toEqual({ ...data, cashEntries: [] })
+    expect(migrateSnapshot({ cashEntries: [{ id: 'c' }] }, 1)).toEqual({ cashEntries: [{ id: 'c' }] })
   })
 })
 

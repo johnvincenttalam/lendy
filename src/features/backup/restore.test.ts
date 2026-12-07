@@ -55,9 +55,24 @@ describe('prepareRestore', () => {
 
   it('reads every section of a current backup', () => {
     const r = prepared(file())
-    expect(r.counts).toEqual({ loans: 1, bills: 1, savingsGoals: 1 })
+    expect(r.counts).toEqual({ loans: 1, bills: 1, savingsGoals: 1, cashEntries: 0 })
     expect(r.data.monthlyIncome).toBe(30000)
     expect(r.skipped).toBe(0)
+  })
+
+  it('reads money entries, skipping ones that would break the app', () => {
+    const good = { id: 'C1', type: 'income', amount: 500, date: '2026-12-01', createdAt: '2026-12-01T00:00:00.000Z' }
+    const r = prepared(file({
+      schemaVersion: 2,
+      cashEntries: [good, { ...good, id: 'C2', type: 'gift' }, { ...good, id: 'C3', amount: -5 }, { ...good, id: 'C4', date: 'soon' }],
+    }))
+    expect(r.data.cashEntries).toEqual([good])
+    expect(r.counts.cashEntries).toBe(1)
+    expect(r.skipped).toBe(3)
+  })
+
+  it('a file from before money entries has none', () => {
+    expect(prepared(file()).data.cashEntries).toEqual([])
   })
 
   it('fills in fields that older versions did not save', () => {

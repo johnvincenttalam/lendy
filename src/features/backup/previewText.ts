@@ -11,10 +11,16 @@ import type { Area, AreaCounts, DifferentItem, HeldBack, MergePlan } from './pla
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-const PARENT: Record<Area, string> = { loans: 'loan', bills: 'bill', savings: 'goal' }
-const CHILD: Record<Area, string> = { loans: 'payment', bills: 'payment', savings: 'deposit' }
-const AREA_NOUN: Record<Area, [string, string]> = { loans: ['loan', 'loans'], bills: ['bill', 'bills'], savings: ['savings goal', 'savings goals'] }
-const AREAS: Area[] = ['loans', 'bills', 'savings']
+const PARENT: Record<Area, string> = { loans: 'loan', bills: 'bill', savings: 'goal', money: 'entry' }
+const CHILD: Record<Area, string> = { loans: 'payment', bills: 'payment', savings: 'deposit', money: 'entry' }
+const AREA_NOUN: Record<Area, [string, string]> = { loans: ['loan', 'loans'], bills: ['bill', 'bills'], savings: ['savings goal', 'savings goals'], money: ['money entry', 'money entries'] }
+const AREAS: Area[] = ['loans', 'bills', 'savings', 'money']
+const HELD_BACK_WHY: Record<Area, string> = {
+  loans: 'same name, amount and start date',
+  bills: 'same name, amount and category',
+  savings: 'same name and target',
+  money: 'same type, amount, date and note',
+}
 
 function shortDate(iso: string): string {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? parseLocalISODate(iso) : new Date(iso)
@@ -64,8 +70,7 @@ export function previewLines(plan: MergePlan, mode: 'merge' | 'replace', useFile
 }
 
 export function heldBackLine(item: HeldBack): string {
-  const why = item.area === 'loans' ? 'same name, amount and start date' : item.area === 'bills' ? 'same name, amount and category' : 'same name and target'
-  return `${label(item.area, item.name)}: ${why} as one you have`
+  return `${label(item.area, item.name)}: ${HELD_BACK_WHY[item.area]} as one you have`
 }
 
 export function removesLine(removes: Record<Area, number>): string | null {

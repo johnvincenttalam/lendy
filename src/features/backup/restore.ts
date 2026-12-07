@@ -23,6 +23,7 @@
 import type { Loan, PaymentRecord } from '../loans/loanTypes'
 import type { Bill, BillPaymentRecord } from '../bills/billTypes'
 import type { SavingsGoal, SavingsTransaction } from '../savings/savingsTypes'
+import type { CashEntry } from '../cash/cashTypes'
 import { FOLDER_KEYS, cleanFolderName } from '../privateFolder/privateFolderUtils'
 import type { FolderBackup } from '../privateFolder/privateFolderUtils'
 import { SCHEMA_VERSION } from './schema'
@@ -46,13 +47,14 @@ export type RestoreData = {
   billPayments: BillPaymentRecord[]
   savingsGoals: SavingsGoal[]
   savingsTransactions: SavingsTransaction[]
+  cashEntries: CashEntry[]
   /** null: the file has none, keep the device's. */
   monthlyIncome: number | null
   /** null: the file has none, keep the device's folder settings. */
   privateFolder: FolderBackup | null
 }
 
-export type RestoreCounts = { loans: number; bills: number; savingsGoals: number }
+export type RestoreCounts = { loans: number; bills: number; savingsGoals: number; cashEntries: number }
 
 export type PreparedRestore =
   | {
@@ -149,6 +151,7 @@ export async function writeRestore(active: ActiveStorage, data: RestoreData, now
     billPayments: data.billPayments,
     savingsGoals: data.savingsGoals,
     savingsTransactions: data.savingsTransactions,
+    cashEntries: data.cashEntries,
   }
   try {
     await backend.replaceAll(next)

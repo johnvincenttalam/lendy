@@ -5,8 +5,9 @@
  * that's in both, unless the owner asks for the file's version of records
  * that differ. A record's children (a loan's payments, a bill's payments, a
  * goal's deposits) always come from the same place as the record, so a loan
- * never disagrees with its own payments. Likely double entries (same name and
- * amounts, different id) are held back unless the owner adds them anyway.
+ * never disagrees with its own payments. Money entries have no children.
+ * Likely double entries (same name and amounts, different id) are held back
+ * unless the owner adds them anyway.
  *
  * Pure: the preview recomputes it whenever a choice changes.
  */
@@ -14,7 +15,7 @@ import type { RestoreData } from './restore'
 import type { DataSnapshot } from '../storage/snapshot'
 import type { FolderBackup } from '../privateFolder/privateFolderUtils'
 
-export type Area = 'loans' | 'bills' | 'savings'
+export type Area = 'loans' | 'bills' | 'savings' | 'money'
 export type AreaCounts = { added: number; alreadyHere: number; different: number; heldBack: number; private: number }
 export type DifferentItem = { area: Area; id: string; name: string | null; fileOnlyDates: string[]; deviceOnlyCount: number; detailsDiffer: boolean }
 export type HeldBack = { area: Area; id: string; name: string | null }
@@ -33,19 +34,25 @@ type Rec = Record<string, unknown> & { id: string }
 
 type AreaDef = {
   area: Area
-  parents: 'loans' | 'bills' | 'savingsGoals'
-  children: 'payments' | 'billPayments' | 'savingsTransactions'
-  parentKey: string
-  childDate: string
+  parents: 'loans' | 'bills' | 'savingsGoals' | 'cashEntries'
+  /** The records that belong to each one, the field pointing back, and the date shown for them. */
+  children: { field: 'payments' | 'billPayments' | 'savingsTransactions'; parentKey: string; date: string } | null
   matchKey: (r: Rec) => string
+  /** What the preview calls a record; null hides it (private loans). */
+  name: (r: Rec) => string | null
 }
 
 const norm = (v: unknown) => String(v ?? '').trim().toLowerCase()
 
+const isPrivate = (r: Rec) => r.private === true
+const shownName = (r: Rec) => (isPrivate(r) ? null : typeof r.name === 'string' ? r.name : null)
+const entryName = (r: Rec) => (typeof r.note === 'string' && r.note ? r.note : r.type === 'income' ? 'Income' : 'Expense')
+
 const AREAS: AreaDef[] = [
-  { area: 'loans', parents: 'loans', children: 'payments', parentKey: 'loanId', childDate: 'dueDate', matchKey: (r) => `${norm(r.name)}|${String(r.totalAmount)}|${String(r.startDate)}` },
-  { area: 'bills', parents: 'bills', children: 'billPayments', parentKey: 'billId', childDate: 'dueDate', matchKey: (r) => `${norm(r.name)}|${String(r.amount)}|${String(r.category)}` },
-  { area: 'savings', parents: 'savingsGoals', children: 'savingsTransactions', parentKey: 'goalId', childDate: 'createdAt', matchKey: (r) => `${norm(r.name)}|${String(r.targetAmount)}` },
+  { area: 'loans', parents: 'loans', children: { field: 'payments', parentKey: 'loanId', date: 'dueDate' }, name: shownName, matchKey: (r) => `${norm(r.name)}|${String(r.totalAmount)}|${String(r.startDate)}` },
+  { area: 'bills', parents: 'bills', children: { field: 'billPayments', parentKey: 'billId', date: 'dueDate' }, name: shownName, matchKey: (r) => `${norm(r.name)}|${String(r.amount)}|${String(r.category)}` },
+  { area: 'savings', parents: 'savingsGoals', children: { field: 'savingsTransactions', parentKey: 'goalId', date: 'createdAt' }, name: shownName, matchKey: (r) => `${norm(r.name)}|${String(r.targetAmount)}` },
+  { area: 'money', parents: 'cashEntries', children: null, name: entryName, matchKey: (r) => `${String(r.type)}|${String(r.amount)}|${String(r.date)}|${norm(r.note)}` },
 ]
 
 /** JSON with sorted keys, so equal records compare equal whatever their key order. */
@@ -57,9 +64,6 @@ function canon(value: unknown): string {
   }
   return JSON.stringify(value) ?? 'null'
 }
-
-const isPrivate = (r: Rec) => r.private === true
-const shownName = (r: Rec) => (isPrivate(r) ? null : typeof r.name === 'string' ? r.name : null)
 
 function groupChildren(children: Rec[], parentKey: string): Map<string, Rec[]> {
   const out = new Map<string, Rec[]>()
@@ -91,8 +95,9 @@ export function planMerge(
     counts[def.area] = c
     const deviceParents = snap[def.parents] ?? []
     const fileParents = incoming[def.parents] ?? []
-    const deviceKids = groupChildren(snap[def.children] ?? [], def.parentKey)
-    const fileKids = groupChildren(incoming[def.children] ?? [], def.parentKey)
+    const kids = def.children
+    const deviceKids = kids ? groupChildren(snap[kids.field] ?? [], kids.parentKey) : new Map<string, Rec[]>()
+    const fileKids = kids ? groupChildren(incoming[kids.field] ?? [], kids.parentKey) : new Map<string, Rec[]>()
     const deviceById = new Map(deviceParents.map((p) => [p.id, p]))
     // Only this phone's records the file doesn't already account for can be
     // doubles of a new one: the file itself shows its own look-alikes are separate.
@@ -115,7 +120,7 @@ export function planMerge(
           const hidden = isPrivate(fp) || isPrivate(match)
           c.heldBack++
           if (hidden) c.private++
-          heldBack.push({ area: def.area, id: fp.id, name: hidden ? null : shownName(fp) })
+          heldBack.push({ area: def.area, id: fp.id, name: hidden ? null : def.name(fp) })
           continue
         }
         c.added++
@@ -140,8 +145,8 @@ export function planMerge(
       different.push({
         area: def.area,
         id: fp.id,
-        name: isPrivate(dp) || isPrivate(fp) ? null : shownName(dp),
-        fileOnlyDates: fileOnly.map((k) => String(k[def.childDate])),
+        name: isPrivate(dp) || isPrivate(fp) ? null : def.name(dp),
+        fileOnlyDates: kids ? fileOnly.map((k) => String(k[kids.date])) : [],
         deviceOnlyCount,
         detailsDiffer,
       })
@@ -156,11 +161,13 @@ export function planMerge(
 
     if (added.length > 0 || replaced.size > 0) changed = true
     next[def.parents] = [...deviceParents.map((p) => replaced.get(p.id) ?? p), ...added]
-    const fromFile = new Set([...replaced.keys(), ...added.map((p) => p.id)])
-    next[def.children] = [
-      ...(snap[def.children] ?? []).filter((k) => !replaced.has(k[def.parentKey] as string)),
-      ...(incoming[def.children] ?? []).filter((k) => fromFile.has(k[def.parentKey] as string)),
-    ]
+    if (kids) {
+      const fromFile = new Set([...replaced.keys(), ...added.map((p) => p.id)])
+      next[kids.field] = [
+        ...(snap[kids.field] ?? []).filter((k) => !replaced.has(k[kids.parentKey] as string)),
+        ...(incoming[kids.field] ?? []).filter((k) => fromFile.has(k[kids.parentKey] as string)),
+      ]
+    }
   }
 
   const deviceIncome = snap.monthlyIncome

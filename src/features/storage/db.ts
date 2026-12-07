@@ -19,6 +19,7 @@ export class OllieDb extends Dexie {
   declare billPayments: Table<Row, string>
   declare savingsGoals: Table<Row, string>
   declare savingsTransactions: Table<Row, string>
+  declare cashEntries: Table<Row, string>
   declare kv: Table<{ key: KvKey; value: unknown }, KvKey>
   declare quarantine: Table<QuarantineRow, number>
 
@@ -33,6 +34,10 @@ export class OllieDb extends Dexie {
       savingsTransactions: 'id, goalId, _seq',
       kv: 'key',
       quarantine: '++qid, field',
+    })
+    // 2: the money tracker's entries. Only adds a table; existing data is untouched.
+    this.version(2).stores({
+      cashEntries: 'id, _seq',
     })
   }
 

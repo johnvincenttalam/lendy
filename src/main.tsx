@@ -66,8 +66,8 @@ async function start() {
       <App />
     </StrictMode>,
   )
-  const { loans, bills, savingsGoals } = outcome.snapshot
-  void requestPersistentStorage(loans.length > 0 || bills.length > 0 || savingsGoals.length > 0)
+  const { loans, bills, savingsGoals, cashEntries } = outcome.snapshot
+  void requestPersistentStorage(loans.length > 0 || bills.length > 0 || savingsGoals.length > 0 || cashEntries.length > 0)
 }
 // Anything unexpected shows the error screen rather than a blank page.
 start().catch((err: unknown) => {

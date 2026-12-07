@@ -5,7 +5,7 @@
  */
 
 /** Bump this, and add MIGRATIONS[n], whenever the saved shape changes. */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 export const SCHEMA_KEY = 'loan-tracker-schema-version'
 
 /** Where each part of the data lives on the device, by its backup field name. */
@@ -17,6 +17,7 @@ export const STORAGE_FIELDS = {
   billPayments: 'loan-tracker-bill-payments',
   savingsGoals: 'loan-tracker-savings-goals',
   savingsTransactions: 'loan-tracker-savings-transactions',
+  cashEntries: 'loan-tracker-cash-entries',
 } as const
 
 export type Snapshot = Record<string, unknown>
@@ -27,7 +28,10 @@ export type Migration = (data: Snapshot) => Snapshot
  * shape as of 2026-11-25; data saved before versioning counts as version 0
  * and needs no change, so there is no MIGRATIONS[1].
  */
-export const MIGRATIONS: Record<number, Migration> = {}
+export const MIGRATIONS: Record<number, Migration> = {
+  // 2 (2026-12-07): money entries (income and expenses). Older data has none.
+  2: (data) => ({ ...data, cashEntries: Array.isArray(data.cashEntries) ? data.cashEntries : [] }),
+}
 
 type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
