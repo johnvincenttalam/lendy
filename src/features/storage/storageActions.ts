@@ -100,6 +100,7 @@ export async function restoreIntoEmptyDatabase(db: OllieDb, storage: KeyValueSto
     billPayments: data.billPayments,
     savingsGoals: data.savingsGoals,
     savingsTransactions: data.savingsTransactions,
+    cashEntries: data.cashEntries,
   })
   writeFolderPrefs(storage, data)
   await setKv(db, 'schemaVersion', SCHEMA_VERSION)

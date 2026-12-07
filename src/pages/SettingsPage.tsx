@@ -5,6 +5,7 @@ import { useLoanStore } from '../features/loans/loanStore'
 import { useIncomeStore } from '../features/finance/incomeStore'
 import { useBillStore } from '../features/bills/billStore'
 import { useSavingsStore } from '../features/savings/savingsStore'
+import { useCashStore } from '../features/cash/cashStore'
 import { hasExistingData } from '../utils/backupDescribe'
 import { debtToIncomeRatio, monthlyLoanPayments } from '../features/loans/loanUtils'
 import PageHeader from '../components/PageHeader'
@@ -31,7 +32,8 @@ export default function SettingsPage() {
   const { monthlyIncome, setMonthlyIncome } = useIncomeStore()
   const { bills } = useBillStore()
   const { goals } = useSavingsStore()
-  const existing = { loans: loans.length, bills: bills.length, goals: goals.length }
+  const cashCount = useCashStore((s) => s.entries.length)
+  const existing = { loans: loans.length, bills: bills.length, goals: goals.length, cashEntries: cashCount }
   const navigate = useNavigate()
   const unseenReleases = useUnseenReleaseCount()
   const { lastBackupAt, markBackedUp } = useLastBackupStore()

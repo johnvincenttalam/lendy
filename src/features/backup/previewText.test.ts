@@ -52,10 +52,15 @@ describe('preview wording', () => {
     expect(heldBackLine({ area: 'savings', id: 'F', name: 'Trip' })).toBe('"Trip" goal: same name and target as one you have')
   })
 
+  it('describes money entries by their note', () => {
+    expect(differentLine(item({ area: 'money', name: 'Groceries', detailsDiffer: true }), false)).toBe('"Groceries" entry: other details differ')
+    expect(heldBackLine({ area: 'money', id: 'F', name: 'Groceries' })).toBe('"Groceries" entry: same type, amount, date and note as one you have')
+  })
+
   it('says what replace would remove', () => {
-    expect(removesLine({ loans: 3, bills: 1, savings: 0 })).toBe('removes 3 loans, 1 bill')
-    expect(removesLine({ loans: 0, bills: 0, savings: 2 })).toBe('removes 2 savings goals')
-    expect(removesLine({ loans: 0, bills: 0, savings: 0 })).toBeNull()
+    expect(removesLine({ loans: 3, bills: 1, savings: 0, money: 0 })).toBe('removes 3 loans, 1 bill')
+    expect(removesLine({ loans: 0, bills: 0, savings: 2, money: 5 })).toBe('removes 2 savings goals, 5 money entries')
+    expect(removesLine({ loans: 0, bills: 0, savings: 0, money: 0 })).toBeNull()
   })
 
   it('says what happens to the monthly income', () => {
@@ -66,8 +71,8 @@ describe('preview wording', () => {
   })
 
   it('words the toast after a merge', () => {
-    expect(mergeToast({ loans: { ...zero, added: 2 }, bills: { ...zero, added: 1 }, savings: zero })).toBe('Merged: 2 loans, 1 bill added')
-    expect(mergeToast({ loans: zero, bills: zero, savings: zero })).toBe('Merged: nothing new to add')
+    expect(mergeToast({ loans: { ...zero, added: 2 }, bills: { ...zero, added: 1 }, savings: zero, money: { ...zero, added: 1 } })).toBe('Merged: 2 loans, 1 bill, 1 money entry added')
+    expect(mergeToast({ loans: zero, bills: zero, savings: zero, money: zero })).toBe('Merged: nothing new to add')
   })
 
   it('mentions records that could not be read, and set-aside records', () => {
@@ -84,8 +89,8 @@ describe('final review fixes: replace shows what this phone loses', () => {
     const { previewLines } = await import('./previewText')
     const base = { name: 'Laptop', color: '#000', totalAmount: 6000, monthlyPayment: 1000, interestRate: 0, durationMonths: 6, startDate: '2026-01-15', monthsPaid: 3, totalPaid: 3000, totalInterestPaid: 0, createdAt: '2026-01-01T00:00:00.000Z' }
     const pay = (id: string, month: number) => ({ id, loanId: 'L1', amount: 1000, principal: 1000, interest: 0, paidAt: '2026-02-15T00:00:00.000Z', dueDate: `2026-0${month + 1}-15`, month })
-    const device = { loans: [{ id: 'L1', ...base, monthsPaid: 5 }], payments: [1, 2, 3, 4, 5].map((m) => pay(`P${m}`, m)), monthlyIncome: 30000, bills: [], billPayments: [], savingsGoals: [], savingsTransactions: [] }
-    const file = { loans: [{ id: 'L1', ...base }], payments: [1, 2, 3].map((m) => pay(`P${m}`, m)), monthlyIncome: 25000, bills: [], billPayments: [], savingsGoals: [], savingsTransactions: [], privateFolder: null }
+    const device = { loans: [{ id: 'L1', ...base, monthsPaid: 5 }], payments: [1, 2, 3, 4, 5].map((m) => pay(`P${m}`, m)), monthlyIncome: 30000, bills: [], billPayments: [], savingsGoals: [], savingsTransactions: [], cashEntries: [] }
+    const file = { loans: [{ id: 'L1', ...base }], payments: [1, 2, 3].map((m) => pay(`P${m}`, m)), monthlyIncome: 25000, bills: [], billPayments: [], savingsGoals: [], savingsTransactions: [], cashEntries: [], privateFolder: null }
     const plan = planMerge({ snapshot: device, folder: null }, file, { useFileForDifferent: true, addPossibleDuplicates: false, rebuiltPayments: false })
     const lines = previewLines(plan, 'replace', false)
     expect(lines.differentHeading).toBe('Different, using the file\'s version:')

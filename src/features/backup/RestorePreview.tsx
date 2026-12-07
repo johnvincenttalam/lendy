@@ -16,6 +16,7 @@ const AREA_ROWS: { area: Area; label: string }[] = [
   { area: 'loans', label: 'Loans' },
   { area: 'bills', label: 'Bills' },
   { area: 'savings', label: 'Savings' },
+  { area: 'money', label: 'Money' },
 ]
 
 function Switch({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: string }) {
@@ -44,7 +45,7 @@ export default function RestorePreview({ checked, onClose }: { checked: CheckedB
   const folderPin = usePrivateFolderStore((s) => s.pinHash)
   const folderRecovery = usePrivateFolderStore((s) => s.recoveryHash)
 
-  const hasData = hasExistingData({ loans: device.loans.length, bills: device.bills.length, goals: device.savingsGoals.length })
+  const hasData = hasExistingData({ loans: device.loans.length, bills: device.bills.length, goals: device.savingsGoals.length, cashEntries: device.cashEntries.length })
   const [mode, setMode] = useState<Mode>('merge')
   const [useFile, setUseFile] = useState(false)
   const [addDoubles, setAddDoubles] = useState(false)

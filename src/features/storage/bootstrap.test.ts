@@ -8,7 +8,7 @@ import { readLegacySnapshot } from './localStorageBackend'
 import { memoryStorage } from './testStorage'
 import type { MemoryStorage } from './testStorage'
 import { MOVED_AT_KEY, MOVE_STATUS_KEY, STORAGE_FLAG_KEY } from './storageKeys'
-import { STORAGE_FIELDS } from '../backup/schema'
+import { SCHEMA_VERSION, STORAGE_FIELDS } from '../backup/schema'
 import type { Snapshot } from '../backup/schema'
 import type { Loan } from '../loans/loanTypes'
 
@@ -121,8 +121,9 @@ describe('start-up', () => {
   it('database data is upgraded when the data version rises', async () => {
     const e = env(withLoans([loan()]))
     await bootstrap(e)
-    const migrations = { 2: (s: Snapshot) => ({ ...s, loans: (s.loans as Loan[]).map((l) => ({ ...l, tag: 'migrated' })) }) }
-    const out = await bootstrap({ ...e, migrations, target: 2 })
+    const next = SCHEMA_VERSION + 1
+    const migrations = { [next]: (s: Snapshot) => ({ ...s, loans: (s.loans as Loan[]).map((l) => ({ ...l, tag: 'migrated' })) }) }
+    const out = await bootstrap({ ...e, migrations, target: next })
     if (out.kind !== 'ready') throw new Error(out.kind)
     expect(out.snapshot.loans[0].tag).toBe('migrated')
   })

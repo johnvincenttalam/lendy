@@ -8,7 +8,7 @@ import { readLegacySnapshot } from './localStorageBackend'
 import { dexieSafetyStore, SAFETY_COPY_KEY } from './safetyCopyStore'
 import { toCentavos } from './centavos'
 import { memoryStorage } from './testStorage'
-import { STORAGE_FIELDS } from '../backup/schema'
+import { SCHEMA_VERSION, STORAGE_FIELDS } from '../backup/schema'
 
 // Synthetic records only — never real data.
 const loan = (over: Record<string, unknown> = {}) => ({
@@ -51,6 +51,7 @@ const typical = () => device({
   billPayments: [billPayment(), billPayment({ id: 'BP2' })],
   savingsGoals: [goal()],
   savingsTransactions: [tx(), tx({ id: 'T2', type: 'withdrawal', amount: 100 })],
+  cashEntries: [{ id: 'C1', type: 'income', amount: 1500.25, date: '2026-12-01', createdAt: '2026-12-01T00:00:00.000Z' }],
   monthlyIncome: 30000,
 })
 
@@ -66,7 +67,7 @@ describe('runMove', () => {
     if (!r.ok) return
     expect(Object.values(r.report.counts).every((c) => c.source === 0 && c.moved === 0)).toBe(true)
     expect(await getKv(db, 'migration')).toBeTruthy()
-    expect(await getKv(db, 'schemaVersion')).toBe(1)
+    expect(await getKv(db, 'schemaVersion')).toBe(SCHEMA_VERSION)
   })
 
   it('moves a typical device and every record matches', async () => {
@@ -218,7 +219,8 @@ describe('fingerprintLegacy', () => {
     const s = typical()
     const a = fingerprintLegacy(s)
     expect(fingerprintLegacy(s)).toBe(a)
-    for (const key of Object.values(STORAGE_FIELDS)) {
+    // Money entries came after the move existed; no older window writes them (see fingerprint.test.ts).
+    for (const key of Object.values(STORAGE_FIELDS).filter((k) => k !== STORAGE_FIELDS.cashEntries)) {
       const t = typical()
       t.setItem(key, (t.getItem(key) ?? '') + ' ')
       expect(fingerprintLegacy(t)).not.toBe(a)

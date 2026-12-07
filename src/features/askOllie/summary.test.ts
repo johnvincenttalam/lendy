@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import type { Loan } from '../loans/loanTypes'
 import type { Bill } from '../bills/billTypes'
 import type { SavingsGoal } from '../savings/savingsTypes'
@@ -7,6 +7,10 @@ import { buildSummary } from './summary'
 import type { SummaryInput } from './summary'
 
 const NOW = new Date(2026, 10, 24, 10)
+
+// Some loan helpers (daysOverdue) read the clock themselves, so pin it to NOW.
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW) })
+afterEach(() => { vi.useRealTimers() })
 
 function makeLoan(overrides: Partial<Loan> = {}): Loan {
   return {

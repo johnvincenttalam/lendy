@@ -1,7 +1,37 @@
 # Progress
 
 Newest first. Each entry says what was done, how it was verified, and what's
-known to be left. Branch: `feature/phase-2-backup-v2` (not merged or pushed; Phase 1 and Phase 2 piece 1 are merged into local `main`, not pushed).
+known to be left. Branch: `feature/money-tracker` (not merged or pushed; Backup v2 is merged into local `main`, not pushed).
+
+## 2026-12-07 — Money: income, expenses, money on hand (done)
+
+The owner asked for a basic tracker of current money for December: income and
+expenses, no monthly view, and a way to clear it and start over. (An older
+Money page was removed in 1.11.0; its entries still sit untouched under
+`loan-tracker-money-entries` and are not read. The new one uses its own key.)
+- `features/cash/`: `CashEntry` (income/expense, amount, note, date), store
+  with add, undoable delete, and Clear all (confirmed, then undoable from the
+  toast). Money on hand = income − expenses, summed in centavos.
+- `/money` page in More and the sidebar; [+] on that page opens the entry form.
+- New record type `cashEntries` through everything: data version 2
+  (`MIGRATIONS[2]` adds an empty list), database version 2 (new table only),
+  centavos, simple-storage key `loan-tracker-cash-entries`, move, backup
+  section `cash`, restore (schema, merge with its own look-alike check,
+  replace counts, preview row "Money"). Money entries count as existing data,
+  so a restore never skips the merge choice over them.
+- The old-copy fingerprint keeps to the seven original keys, so moved phones
+  aren't told their old copy changed.
+- Not included: Ollie can't see money entries; no Home widget.
+- Separately fixed: two Ask Ollie summary tests broke once the real date
+  passed their pinned date (`daysOverdue` reads the clock); the test file now
+  pins the clock.
+
+Bumping the data version means an undo-restore copy saved by 1.16 can no
+longer be used (copies only work with the version that saved them).
+
+Checks: 422 unit tests, 33 Playwright runs, lint, typecheck, build; the page
+checked in a browser on a fresh port with synthetic entries (totals, reload,
+clear, undo).
 
 ## 2026-11-27 — Phase 2, piece 2: Backup v2 (done)
 

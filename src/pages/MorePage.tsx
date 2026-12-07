@@ -23,7 +23,7 @@ export default function MorePage() {
 
   return (
     <div className="min-h-screen bg-page transition-colors duration-300">
-      <PageHeader title="More" subtitle="Bills, savings, What-if, analytics and settings" />
+      <PageHeader title="More" subtitle="Bills, savings, money, What-if, analytics and settings" />
 
       <div className="max-w-2xl mx-auto px-4 pt-4 pb-28 lg:pb-10 space-y-2.5">
         {items.map((item) => {

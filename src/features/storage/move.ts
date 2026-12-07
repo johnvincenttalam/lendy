@@ -8,6 +8,7 @@ import type { z } from 'zod'
 import { loanSchema, paymentSchema } from '../loans/loanSchema'
 import { billSchema, billPaymentSchema } from '../bills/billSchema'
 import { savingsGoalSchema, savingsTransactionSchema } from '../savings/savingsSchema'
+import { cashEntrySchema } from '../cash/cashSchema'
 import { backfillPayments } from '../loans/paymentBackfill'
 import type { Loan, PaymentRecord } from '../loans/loanTypes'
 import { SCHEMA_VERSION } from '../backup/schema'
@@ -42,6 +43,7 @@ const SCHEMAS: Record<RecordField, z.ZodType<{ id: string }>> = {
   billPayments: billPaymentSchema,
   savingsGoals: savingsGoalSchema,
   savingsTransactions: savingsTransactionSchema,
+  cashEntries: cashEntrySchema,
 }
 
 type ChildField = keyof typeof PARENT_LINKS

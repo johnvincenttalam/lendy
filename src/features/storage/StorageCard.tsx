@@ -20,6 +20,7 @@ const FIELD_LABELS: Record<QuarantineItem['field'], string> = {
   billPayments: 'Bill payment',
   savingsGoals: 'Savings goal',
   savingsTransactions: 'Savings deposit',
+  cashEntries: 'Money entry',
 }
 
 const SIMPLE_LIMIT = 5 * 1024 * 1024

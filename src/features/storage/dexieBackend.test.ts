@@ -25,6 +25,7 @@ const snapshot = (): DataSnapshot => ({
   billPayments: [{ id: 'BP1', billId: 'B1', amount: 1499.99, paidAt: '2026-11-05T00:00:00.000Z', dueDate: '2026-11-05' }],
   savingsGoals: [{ id: 'G1', name: 'Fund', color: '#000', targetAmount: 50000, currentAmount: 1234.56, createdAt: '2026-01-01T00:00:00.000Z' }],
   savingsTransactions: [{ id: 'T1', goalId: 'G1', type: 'deposit', amount: 1234.56, createdAt: '2026-01-01T00:00:00.000Z' }],
+  cashEntries: [{ id: 'C1', type: 'income', amount: 999.99, note: 'Bonus', date: '2026-12-01', createdAt: '2026-12-01T00:00:00.000Z' }],
 })
 
 const freshDb = () => createOllieDb(`t-${crypto.randomUUID()}`)
@@ -41,6 +42,7 @@ describe('database backend', () => {
     await createDexieBackend(db).replaceAll(snapshot())
     expect((await db.loans.get('L1'))?.totalAmount).toBe(1200050)
     expect(await getKv(db, 'monthlyIncome')).toBe(3000000)
+    expect((await db.cashEntries.get('C1'))?.amount).toBe(99999)
   })
 
   it('write puts changed records, deletes removed ones and leaves the rest alone', async () => {

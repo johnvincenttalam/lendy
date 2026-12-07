@@ -11,6 +11,7 @@ const samples: Record<RecordField, Record<string, unknown>> = {
   billPayments: { id: 'BP1', billId: 'B1', amount: 1499.99, paidAt: '2026-11-05T00:00:00.000Z', dueDate: '2026-11-05' },
   savingsGoals: { id: 'G1', name: 'Fund', color: '#000', targetAmount: 50000, currentAmount: 1234.56, createdAt: '2026-01-01T00:00:00.000Z' },
   savingsTransactions: { id: 'T1', goalId: 'G1', type: 'deposit', amount: 1234.56, createdAt: '2026-01-01T00:00:00.000Z' },
+  cashEntries: { id: 'C1', type: 'expense', amount: 899.75, note: 'Gifts', date: '2026-12-05', createdAt: '2026-12-05T00:00:00.000Z' },
 }
 
 describe('centavo conversion', () => {
