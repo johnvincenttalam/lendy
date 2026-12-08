@@ -1,7 +1,23 @@
 # Progress
 
 Newest first. Each entry says what was done, how it was verified, and what's
-known to be left. Branch: `feature/money-tracker` (not merged or pushed; Backup v2 is merged into local `main`, not pushed).
+known to be left.
+
+## 2026-12-08 — Ollie chat page UX (done, 1.17.1)
+
+- The newest message no longer hides behind the message box on phones
+  (scroll margin on the end anchor; the box is sticky on a page-coloured
+  strip above the bottom nav). The box sits at the bottom even when empty.
+- Try again on failed answers that could work again (`canRetry`,
+  `retryPlan`, store `truncate`): drops the failed turn and re-asks.
+- Message box: one rounded field with Send inside, grows with the text,
+  Enter sends, Shift+Enter adds a line, count from 400 characters.
+- New chat moved to the page header; no second owl in the empty chat on
+  the page (`variant="page"`); the conversation is a labelled `log`.
+
+Checks: 427 unit tests, 41 Playwright runs (new `ollie.spec.ts`), lint,
+typecheck, build; before/after screenshots at phone and desktop sizes.
+Not checked in a browser: the private-folder chat sheet (same component).
 
 ## 2026-12-07 — Money: income, expenses, money on hand (done)
 
