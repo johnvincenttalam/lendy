@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { askOllie, errorMessage, MAX_HISTORY, MAX_TURN } from './askClient'
+import { askOllie, canRetry, errorMessage, MAX_HISTORY, MAX_TURN } from './askClient'
 import type { ChatMessage } from './askClient'
 
 type Captured = { url: string; init: RequestInit }
@@ -63,5 +63,15 @@ describe('errorMessage', () => {
     expect(errorMessage('rate-limit')).toBe("Ollie has answered a lot of questions for now. Try again in a minute.")
     expect(errorMessage('rate-limit', 300)).toContain('about 5 minutes')
     expect(errorMessage('failed')).toBe("Ollie couldn't get an answer. Try again.")
+  })
+})
+
+describe('canRetry', () => {
+  it('offers Try again only when asking again could work', () => {
+    expect(canRetry('offline')).toBe(true)
+    expect(canRetry('failed')).toBe(true)
+    expect(canRetry('rate-limit')).toBe(true)
+    expect(canRetry('not-configured')).toBe(false)
+    expect(canRetry('unavailable')).toBe(false)
   })
 })

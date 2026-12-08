@@ -61,6 +61,11 @@ export async function askOllie(opts: {
   return { ok: false, error: 'failed' }
 }
 
+/** Whether asking the same question again could work (not for a missing key or the wrong copy of the app). */
+export function canRetry(error: AskError): boolean {
+  return error === 'offline' || error === 'failed' || error === 'rate-limit'
+}
+
 export function errorMessage(error: AskError, retryAfter?: number): string {
   switch (error) {
     case 'not-configured':
