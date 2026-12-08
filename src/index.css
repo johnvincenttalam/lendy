@@ -160,6 +160,11 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
+/* The Ask Ollie message box shows focus on its whole rounded frame instead. */
+.chat-input:focus-visible {
+  outline: none;
+}
+
 /* Theme-aware utilities */
 .bg-page { background-color: var(--color-page); }
 .bg-card { background-color: var(--color-card); }

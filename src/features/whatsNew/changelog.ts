@@ -14,6 +14,17 @@ export type Release = {
  */
 export const CHANGELOG: Release[] = [
   {
+    version: '1.17.1',
+    date: '2026-12-08',
+    title: 'A smoother chat with Ollie',
+    highlights: [
+      'Your newest message is never hidden behind the message box, and the box always sits at the bottom of the screen.',
+      'If Ollie can’t answer, tap Try again to ask the same question once more.',
+      'The message box grows for longer questions. Press Enter to send, or Shift+Enter for a new line.',
+      'New chat now sits at the top of the page, so it’s always in reach.',
+    ],
+  },
+  {
     version: '1.17.0',
     date: '2026-12-07',
     title: 'Track your money on hand',
